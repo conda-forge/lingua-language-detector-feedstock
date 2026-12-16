@@ -21,7 +21,7 @@ source:
   sha256: d787f6a93f0a692a41ec68e62641aebda55b04512d931f1c1bad43f3ccfbb87c
 
 build:
-  number: 1
+  number: 2
   skip: match(python, "<3.12")
   script:
     - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
