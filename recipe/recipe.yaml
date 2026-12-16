@@ -1,9 +1,12 @@
-{% set name = "lingua-language-detector" %}
-{% set version = "2.2.0" %}
+schema_version: 1
+
+context:
+  name: lingua-language-detector
+  version: "2.2.0"
 
 package:
-  name: {{ name|lower }}
-  version: {{ version }}
+  name: ${{ name|lower }}
+  version: ${{ version }}
 
 source:
   # The PyPI project "lingua-language-detector" is a compiled Rust/PyO3
@@ -18,20 +21,23 @@ source:
   sha256: d787f6a93f0a692a41ec68e62641aebda55b04512d931f1c1bad43f3ccfbb87c
 
 build:
-  number: 0
-  skip: true  # [py<312]
+  number: 1
+  skip: match(python, "<3.12")
   script:
     - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
-    - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
   build:
-    - python                                 # [build_platform != target_platform]
-    - cross-python_{{ target_platform }}     # [build_platform != target_platform]
-    - maturin >=1.1,<2.0                     # [build_platform != target_platform]
-    - {{ compiler('c') }}
-    - {{ stdlib('c') }}
-    - {{ compiler('rust') }}
+    - if: build_platform != target_platform
+      then: python
+    - if: build_platform != target_platform
+      then: cross-python_${{ target_platform }}
+    - if: build_platform != target_platform
+      then: maturin >=1.1,<2.0
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - ${{ compiler('rust') }}
     - cargo-bundle-licenses
   host:
     - python
@@ -40,27 +46,30 @@ requirements:
   run:
     - python
 
-test:
-  imports:
-    - lingua
-  source_files:
-    - tests/python
-  commands:
-    - pip check
-    - pytest tests/python -v
-  requires:
-    - pip
-    - pytest
+tests:
+  - python:
+      imports:
+        - lingua
+      pip_check: true
+  - files:
+      source:
+        - tests/python
+    requirements:
+      run:
+        - pip
+        - pytest
+    script:
+      - pytest tests/python -v
 
 about:
-  home: https://github.com/pemistahl/lingua-py
   summary: An accurate natural language detection library, suitable for long and short text alike
   license: Apache-2.0
   license_file:
     - LICENSE
     - THIRDPARTY.yml
-  dev_url: https://github.com/pemistahl/lingua-rs
-  doc_url: https://docs.rs/lingua
+  homepage: https://github.com/pemistahl/lingua-py
+  repository: https://github.com/pemistahl/lingua-rs
+  documentation: https://docs.rs/lingua
 
 extra:
   recipe-maintainers:
